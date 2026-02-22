@@ -1,4 +1,5 @@
 import 'package:analytic_invest/features/authentication/presentation/pages/signin_page.dart';
+import 'package:analytic_invest/features/profile/presentation/cubit/photo_profile_cubit.dart';
 import 'package:analytic_invest/features/register/presentation/cubit/register_cubit.dart';
 import 'package:analytic_invest/features/register/presentation/pages/register_page.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +46,9 @@ class MyApp extends StatelessWidget {
             ),
             BlocProvider<RegisterCubit>(
               create: (context) => di.sl<RegisterCubit>(),
+            ),
+            BlocProvider<UploadPhotoProfileCubit>(
+              create: (context) => di.sl<UploadPhotoProfileCubit>(),
             ),
           ],
           child: MaterialApp(

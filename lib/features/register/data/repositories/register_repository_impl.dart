@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:analytic_invest/core/errors/failures.dart';
 import 'package:analytic_invest/core/network/network_info.dart';
 import 'package:analytic_invest/features/register/data/datasources/local/register_local_source.dart';
@@ -7,6 +9,7 @@ import 'package:analytic_invest/features/register/domain/entities/user.dart';
 import 'package:analytic_invest/features/register/domain/repositories/register_repository.dart';
 import 'package:analytic_invest/features/register/domain/usecase/register_usecase.dart';
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 
 class RegisterRepositoryImpl extends RegisterRepository {
   final RegisterLocalSource localDataSource;
@@ -30,6 +33,14 @@ class RegisterRepositoryImpl extends RegisterRepository {
       // print('result' + result.toString());
 
       return Right(result.toEntity());
+    } on DioException catch (e) {
+      final response = e.response;
+
+      final message = response?.data is Map<String, dynamic> &&
+              response?.data['message'] != null
+          ? response?.data['message']
+          : "Terjadi kesalahan dari server";
+      return Left(ServerFailure(message));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }

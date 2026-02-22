@@ -1,3 +1,8 @@
+import 'package:analytic_invest/features/profile/data/datasource/remote/profile_remote.dart';
+import 'package:analytic_invest/features/profile/data/repository/profile_repository_impl.dart';
+import 'package:analytic_invest/features/profile/domain/repositories/profile_repository.dart';
+import 'package:analytic_invest/features/profile/domain/usecase/upload_photo_profile.dart';
+import 'package:analytic_invest/features/profile/presentation/cubit/photo_profile_cubit.dart';
 import 'package:analytic_invest/features/register/data/datasources/local/register_local_source.dart';
 import 'package:analytic_invest/features/register/data/datasources/remote/register_remote.dart';
 import 'package:analytic_invest/features/register/data/repositories/register_repository_impl.dart';
@@ -28,12 +33,14 @@ Future<void> init() async {
   sl.registerFactory(() => AnalyticsCubit(getAnalytics: sl()));
   sl.registerFactory(() => HomeCubit());
   sl.registerFactory(() => ProfileCubit());
+  sl.registerFactory(() => UploadPhotoProfileCubit(uploadPhotoProfile: sl()));
   sl.registerFactory(() => MainCubit());
   sl.registerFactory(() => RegisterCubit(registerUseCase: sl()));
 
   // Use cases
   sl.registerLazySingleton(() => GetAnalytics(sl()));
   sl.registerLazySingleton(() => Register(sl()));
+  sl.registerLazySingleton(() => UploadPhotoProfile(sl()));
 
   // Repository
   sl.registerLazySingleton<AnalyticsRepository>(
@@ -51,6 +58,12 @@ Future<void> init() async {
       networkInfo: sl(),
     ),
   );
+  sl.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepositoryImpl(
+      remoteDataSource: sl(),
+      networkInfo: sl(),
+    ),
+  );
 
   // Data sources - Using mock for now
   sl.registerLazySingleton<AnalyticsRemoteDataSource>(
@@ -63,8 +76,13 @@ Future<void> init() async {
   sl.registerLazySingleton<RegisterLocalSource>(
     () => RegisterLocalSourceImpl(prefs: sl()),
   );
+
   sl.registerLazySingleton<RegisterRemote>(
     () => RegisterService(sl()),
+  );
+
+  sl.registerLazySingleton<ProfileService>(
+    () => ProfileServiceImpl(sl()),
   );
 
   // Core
